@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pond: #c6e4fa;
+  --color-frog: #5fd35f;
+  --color-pot: #ff5d52;
+  --color-mustard: #ffd23f;
+  --color-ink: #102238;
+
+  --font-display: "Courier New", monospace;
+  --font-body: "Courier New", monospace;
+
+  --shadow-toon: 6px 6px 0 0 var(--color-ink);
+  --shadow-toon-sm: 3px 3px 0 0 var(--color-ink);
+
+  --animate-bubble: bubble 1.6s ease-in infinite;
+  --animate-wobble: wobble 2.4s ease-in-out infinite;
+  --animate-hop: hop 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  --animate-flame: flame 0.5s ease-in-out infinite alternate;
+
+  @keyframes bubble {
+    from { transform: translateY(10px); opacity: 0; }
+    30% { opacity: 1; }
+    to { transform: translateY(-34px); opacity: 0; }
+  }
+  @keyframes wobble {
+    50% { transform: translateY(5px) rotate(-2deg); }
+  }
+  @keyframes hop {
+    from { transform: translate(-60px, 60px) scale(0.6); }
+    60% { transform: translate(10px, -36px) scale(1.08); }
+    to { transform: none; }
+  }
+  @keyframes flame {
+    to { transform: scaleY(1.25) skewX(5deg); }
+  }
+}
+
+body {color:#102238;font:16px/1.45 "Courier New",monospace;background-color:#091422;background-image:linear-gradient(#1b3045 1px,transparent 1px),linear-gradient(90deg,#1b3045 1px,transparent 1px);background-size:32px 32px}
+.shell {max-width:684px;margin:auto;padding:clamp(24px,6vh,74px) 18px 44px}
+h1,nav,nav button,.actions {display:flex;align-items:center;justify-content:center;gap:14px}
+h1 svg {min-width:0;filter:drop-shadow(0 4px #226a74)}
+header {color:#c5d7e9;text-align:center;font-weight:bold;margin-bottom:26px}
+header p {margin-top:12px;font-size:clamp(13px,3vw,18px)}
+form,main section {border:4px solid;background:#f4f9ff;box-shadow:6px 6px #102238}
+.shell main * {border-radius:0}
+form section {border:none;box-shadow:none;padding:24px 30px 0;background:none}
+nav {background:#d9e7f5;border-bottom:3px solid;gap:0}
+nav button {flex:1;gap:10px;font-weight:bold;padding:14px 0}
+nav button+button {border-left:3px solid}
+nav b {background:#ffffff;border:2px solid;width:28px;line-height:24px}
+nav [aria-current],nav button:enabled b {background:#72f3c9}
+nav [aria-current] b {background:#102238;color:white;border-color:#102238}
+button:enabled {cursor:pointer}
+.font-display {font-weight:900;letter-spacing:-.045em;font-size:25px;line-height:1.2}
+form section>label.border-dashed {padding:22px 8px;border-width:3px;background:#e6f2ff}
+form section>label.border-dashed:hover,form section>label.bg-mustard {background:#cbe6ff}
+form span.text-xl {font-size:17px}
+form span.text-xl+span {font-size:14px}
+input,textarea,select {font:16px/1.45 monospace;border-width:2px;box-shadow:inset 3px 3px #dce8f3}
+textarea {display:block}
+.actions {justify-content:space-between;padding:22px 30px 26px;font-weight:bold}
+.actions button:first-child {text-decoration:underline;text-underline-offset:4px}
+.actions button:last-child,.download {background:#72f3c9;border:3px solid;box-shadow:4px 4px;padding:10px 21px;font-weight:900;font-size:18px}
+.actions button:last-child:hover,.download:hover {background:#ffdc76}
+.actions button:last-child:active,.download:active {transform:translate(3px,3px);box-shadow:none}
+footer {font:bold 13px/1.5 monospace;text-align:center;color:#b6cade;padding:8px}
+
+@media(max-width:560px){
+ nav button {flex-direction:column;gap:5px;font-size:13px;padding:10px 0}
+ form section,.actions {padding:16px}
+ form section {padding-bottom:0}
+ .actions button:last-child {font-size:15px;padding:10px}
+ .actions {font-size:14px}
+ h1 {gap:6px}
+ form span.text-xl {font-size:15px}
+}
+
+.night {
+  position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+  background:linear-gradient(transparent,#172e55aa 38%,#63559a 63%,#f4949b 80%,#192440);
+}
+.night::after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent, #091422ef 35% 65%,transparent);
+  mask-image:linear-gradient(transparent,#000 22% 88%,transparent);
+}
+.moon {position:absolute;right:8%;top:13%;width:clamp(110px,13vw,220px);filter:drop-shadow(0 0 32px #ffd89a44)}
+.city {position:absolute;bottom:0;left:0;width:100%;height:min(58vh,43vw)}
+.neon {filter:drop-shadow(0 0 2px #6bf7ce)}
+footer {color:#deebff;text-shadow:0 1px 3px #091422}
+@media(prefers-reduced-motion:no-preference){
+  .beacon {animation:signal 3s steps(1) infinite}
+  .neon {animation:signal 7s steps(1) infinite}
+  @keyframes signal {90%,96% {opacity:.25} 93%,98% {opacity:1}}
+}
+@media(max-width:1000px){
+  .night::after {background:#09142299}
+  .city {width:145%;height:34vh}
+  .moon {right:-2%;top:6%}
+  footer {background:#091422dd}
+}
