@@ -136,7 +136,8 @@ p { text-wrap: pretty; }
 /* ---------- fields ---------- */
 .field { display: block; min-width: 0; }
 .field > span { display: block; margin-bottom: var(--s-1); font-weight: 700; }
-.grid-fields { display: grid; gap: var(--s-4); }
+.grid-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+.grid-fields .span-2 { grid-column: 1 / -1; }
 .control {
   display: block; width: 100%; min-width: 0; min-height: var(--tap);
   padding: var(--s-2) var(--s-3);
@@ -195,7 +196,7 @@ textarea.control { min-height: 5.5rem; resize: vertical; }
 
 /* ---------- actions (sticky on small screens) ---------- */
 .actions {
-  position: sticky; bottom: 0; z-index: 5;
+  flex: none;
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
   padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom));
   background: var(--c-card); border-top: var(--bw) solid var(--c-ink);
@@ -267,7 +268,7 @@ textarea.control { min-height: 5.5rem; resize: vertical; }
   .card { padding: var(--s-6); }
   .intake .panel { padding: var(--s-6) var(--s-6) var(--s-4); }
   .rail button { flex-direction: row; gap: var(--s-3); font-size: 1rem; }
-  .grid-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-5); }
+  .grid-fields { column-gap: var(--s-5); row-gap: var(--s-4); }
   .mood { min-height: 88px; font-size: 0.8rem; }
   .mood span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
   .mood-now { display: none; }
@@ -283,3 +284,20 @@ textarea.control { min-height: 5.5rem; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- one-screen stepper (mobile first) ---------- */
+.shell:has(.intake) { display: flex; flex-direction: column; height: 100dvh; padding-block: max(var(--s-3), env(safe-area-inset-top)) max(var(--s-3), env(safe-area-inset-bottom)); }
+.shell:has(.intake) > div, .shell:has(.intake) main { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.masthead { flex: none; margin-bottom: var(--s-3); }
+.logo { max-height: 15dvh; }
+.masthead p { margin-top: var(--s-1); font-size: 0.8rem; }
+.intake { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.intake .stage { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.intake .body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.intake .panel { padding: var(--s-4) var(--s-4) var(--s-3); }
+.intake .panel-title { margin-bottom: var(--s-3); font-size: 1.25rem; }
+.rail { flex: none; }
+.rail button { min-height: 44px; padding-block: var(--s-2); }
+.fine { flex: none; margin: var(--s-2) 0 0; font-size: 0.65rem; line-height: 1.3; }
+@media (max-height: 700px) { .fine { display: none; } .masthead p { display: none; } }
+@media (min-width: 40rem) { .shell { height: auto; min-height: 100dvh; } .shell:has(.intake) > div, .shell:has(.intake) main { flex: none; } .intake .body { overflow: visible; } }

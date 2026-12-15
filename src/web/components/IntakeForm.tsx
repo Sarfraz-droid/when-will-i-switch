@@ -140,7 +140,8 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
     <form onSubmit={submit} className="intake">
       <nav aria-label="Progress"><ol className="rail">{["Resume","Profile","Work life"].map((title,i)=>
         <li key={title}><button type="button" disabled={i>=page} onClick={()=>go(i)} aria-current={page===i?"step":undefined}><b aria-hidden="true">{i<page?"✓":i+1}</b>{title}</button></li>)}</ol></nav>
-      <fieldset disabled={reading}>
+      <fieldset disabled={reading} className="stage">
+      <div className="body">
       {page===0 &&
       <Panel title="Add your resume">
         <label
@@ -197,10 +198,7 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
       {page===1 && <Panel title="Your job profile">
         {notice && <p role="status" className="mb-4">{notice}</p>}
         <div className="grid-fields">
-          <Field label="Name (optional)">
-            <input className={input} maxLength={60} value={values.name} onChange={(e) => set("name", e.target.value)} />
-          </Field>
-          <Field label="Current role">
+          <Field label="Current role" className="span-2">
             <input
               className={input}
               required
@@ -209,6 +207,9 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
               value={values.role}
               onChange={(e) => set("role", e.target.value)}
             />
+          </Field>
+          <Field label="Name (optional)">
+            <input className={input} maxLength={60} value={values.name} onChange={(e) => set("name", e.target.value)} />
           </Field>
           <Field label="City (optional)">
             <input
@@ -219,10 +220,11 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
               onChange={(e) => set("location", e.target.value)}
             />
           </Field>
-          <Field label="Total experience (years)">{number("experienceYears", "4", 50, "0.1")}</Field>
-          <Field label="Months at this company">{number("monthsAtCompany", "22", 600)}</Field>
-          <Field label="Notice period (days)">{number("noticeDays", "60", 180)}</Field>
-          <Field label="Current package">
+          <Field label="Experience (yrs)">{number("experienceYears", "4", 50, "0.1")}</Field>
+          <Field label="Months here">{number("monthsAtCompany", "22", 600)}</Field>
+          <Field label="Notice (days)">{number("noticeDays", "60", 180)}</Field>
+          <Field label="Last hike (%)">{number("lastHikePct", "6", 300, "0.1")}</Field>
+          <Field label="Current package" className="span-2">
             <div className="pair">
               {number("currentPackage", "18", 100000, "any")}
               <select
@@ -239,7 +241,6 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
               </select>
             </div>
           </Field>
-          <Field label="Last hike (%)">{number("lastHikePct", "6", 300, "0.1")}</Field>
         </div>
       </Panel>}
       {page===2 && <Panel title="Work life">
@@ -300,6 +301,7 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
         </p>
       )}
 
+      </div>
       <div className="actions">
         {page > 0 ? (
           <button type="button" className="link" onClick={() => go(page - 1)}>Back</button>
