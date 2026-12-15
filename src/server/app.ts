@@ -8,7 +8,7 @@ import type { Complete } from "./harness/openrouter";
 import { readResume, redact } from "./resume";
 
 const body = t.Object({
-  resume: t.Optional(t.File({ maxSize: "5m" })),
+  resume: t.Optional(t.File({ maxSize: "4m" })),
   resumeText: t.Optional(t.String({ maxLength: 30_000 })),
   name: t.Optional(t.String({ maxLength: 60 })),
   role: t.String({ minLength: 1, maxLength: 100 }),

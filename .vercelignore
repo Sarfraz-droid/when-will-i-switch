@@ -1,0 +1,6 @@
+.env
+.env.*
+.code-review-graph
+.qodo
+dist
+node_modules

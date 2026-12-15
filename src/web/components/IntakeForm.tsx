@@ -73,6 +73,10 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
   const [previous, setPrevious] = useState<{source: File | string; fields: Suggestions}>();
 
   const advance = async () => {
+    if (values.file && values.file.size > 4 * 1024 * 1024) {
+      setNotice("Choose a resume up to 4 MB or paste the text instead.");
+      return;
+    }
     const source = values.file ?? values.resumeText.trim();
     if (source === previous?.source) { setNotice(source ? "Review your profile details." : ""); return go(1); }
     setReading(true);
@@ -146,7 +150,7 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
           <span className="block text-xl font-bold break-all">
             {values.file ? `📎 ${values.file.name}` : "Drop a file here or click to browse"}
           </span>
-          <span className="block">PDF, DOCX, MD or TXT, up to 5 MB</span>
+          <span className="block">PDF, DOCX, MD or TXT, up to 4 MB</span>
         </label>
 
         {values.file ? (
