@@ -1,6 +1,7 @@
 import { type Static, Type } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 import type { Profile } from "../../shared/types";
+import { computeBaseline } from "./baseline";
 
 const months = Type.Integer({ minimum: 1, maximum: 48 });
 const money = Type.Number({ exclusiveMinimum: 0 });
@@ -53,6 +54,10 @@ export function checkVerdict(value: unknown, profile: Profile): string[] {
     problems.push(
       `Packages must be between ${min.toFixed(1)} and ${max.toFixed(1)}, in the same unit as the current package.`,
     );
+  }
+  const base = computeBaseline(profile);
+  if (v.packageLikely === base.packageLikely && v.packageLow === base.packageLow && v.packageHigh === base.packageHigh) {
+    problems.push("Do not copy the baseline packages. Estimate this person's own pay change from their role, skills and market.");
   }
   return problems;
 }
