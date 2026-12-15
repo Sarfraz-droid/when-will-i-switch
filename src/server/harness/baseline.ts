@@ -23,10 +23,18 @@ export function computeBaseline(p: Profile) {
     36,
   );
 
-  let hikePct = 30;
-  if (p.experienceYears < 3) hikePct += 10;
-  if (p.experienceYears > 10) hikePct -= 8;
-  if (p.lastHikePct < 8) hikePct += 5;
+  // Typical jump on switching. Starts at 30 and moves continuously with the profile,
+  // so different people get different numbers instead of the same few buckets.
+  const seniority = clamp(p.experienceYears, 0, 20);
+  const lowHikeCatchUp = clamp(12 - p.lastHikePct, -10, 12) * 0.8; // underpaid people jump more
+  const urgency = (p.frustration - 3) * 1.5; // unhappy people accept lower-risk offers, but also bargain harder
+  const marketHeat = { never: -4, window: 0, applying: 3, interviewing: 5 }[p.searchStatus];
+  const tenure = clamp(p.monthsAtCompany, 0, 96) / 12; // long tenure builds a pay gap
+  const hikePct = clamp(
+    Math.round(46 - 2.2 * seniority + lowHikeCatchUp + urgency + marketHeat + 1.5 * tenure),
+    12,
+    80,
+  );
 
   const at = (pct: number) => Number((p.currentPackage * (1 + pct / 100)).toFixed(1));
 
