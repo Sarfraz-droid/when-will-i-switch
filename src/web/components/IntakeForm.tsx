@@ -3,16 +3,36 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import { CURRENCIES, type Currency, type SearchStatus } from "../../shared/types";
 import { mergeSuggestions, type FormValues } from "../form";
 
-const input =
-  "w-full min-w-0 rounded-xl border-3 border-ink bg-white px-3 py-2 text-lg placeholder:text-ink/40 focus:outline-4 focus:outline-offset-2 focus:outline-pot";
+const input = "control";
 
 const MOODS = [
-  ["😇", "I love it here"],
-  ["🙂", "It pays"],
-  ["😐", "Meh"],
-  ["😤", "One more sync..."],
-  ["🤬", "Resignation drafted"],
+  "I love it here",
+  "It pays",
+  "Meh",
+  "One more sync...",
+  "Resignation drafted",
 ];
+
+// Pixel-ish faces, one per mood, so the picker has no emoji glyphs.
+const MOUTHS = [
+  "M7 14h10v1h-1v2H8v-2H7Z",
+  "M8 15h8v1h-1v1H9v-1H8Z",
+  "M8 16h8v1H8Z",
+  "M8 17h2v-1h4v1h2v1H8Z",
+  "M7 18h2v-2h6v2h2v-2h-1v-2H8v2H7Z",
+];
+
+function MoodFace({ level }: { level: number }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" shapeRendering="crispEdges">
+      <path fill="currentColor" d="M6 2h12v2h2v2h2v12h-2v2h-2v2H6v-2H4v-2H2V6h2V4h2Z" opacity=".16" />
+      <path fill="none" stroke="currentColor" strokeWidth="2" d="M6 3h12v2h2v2h1v10h-1v2h-2v2H6v-2H4v-2H3V7h1V5h2Z" />
+      <path fill="currentColor" d="M8 8h2v3H8ZM14 8h2v3h-2Z" />
+      {level >= 4 && <path fill="currentColor" d="M7 6h4v1H7ZM13 6h4v1h-4Z" />}
+      <path fill="currentColor" d={MOUTHS[level - 1]} />
+    </svg>
+  );
+}
 
 const SEARCH: Record<SearchStatus, string> = {
   never: "What's a job portal?",
@@ -23,8 +43,8 @@ const SEARCH: Record<SearchStatus, string> = {
 
 function Field({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <label className={`block ${className}`}>
-      <span className="mb-1 block font-bold">{label}</span>
+    <label className={`field ${className}`}>
+      <span>{label}</span>
       {children}
     </label>
   );
@@ -32,8 +52,8 @@ function Field({ label, children, className = "" }: { label: string; children: R
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-3xl border-4 border-ink bg-white p-5 shadow-toon sm:p-7">
-      <h2 className="mb-4 font-display text-3xl">{title}</h2>
+    <section className="panel">
+      <h2 className="panel-title">{title}</h2>
       {children}
     </section>
   );
@@ -117,13 +137,14 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
   };
 
   return (
-    <form onSubmit={submit} >
-      <nav aria-label="Progress">{["Resume","Profile","Work life"].map((title,i)=>
-        <button key={title} type="button" disabled={i>=page} onClick={()=>go(i)} aria-current={page===i?"step":undefined}><b>{i<page?"✓":i+1}</b>{title}</button>)}</nav>
-      <fieldset disabled={reading} className="min-w-0">
+    <form onSubmit={submit} className="intake">
+      <nav aria-label="Progress"><ol className="rail">{["Resume","Profile","Work life"].map((title,i)=>
+        <li key={title}><button type="button" disabled={i>=page} onClick={()=>go(i)} aria-current={page===i?"step":undefined}><b aria-hidden="true">{i<page?"✓":i+1}</b>{title}</button></li>)}</ol></nav>
+      <fieldset disabled={reading}>
       {page===0 &&
       <Panel title="Add your resume">
         <label
+          data-drag={dragging}
           onDragOver={(e) => {
             e.preventDefault();
             if (reading) return;
@@ -137,7 +158,7 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
             const file = e.dataTransfer.files[0];
             if (file) set("file", file);
           }}
-          className={`block cursor-pointer rounded-2xl border-4 border-dashed border-ink px-4 py-7 text-center has-focus-visible:outline-4 has-focus-visible:outline-pot ${dragging ? "bg-mustard" : "bg-pond/40 hover:bg-pond/70"}`}
+          className="dropzone"
         >
           <input
             type="file"
@@ -150,18 +171,18 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
             <path fill="#72f3c9" stroke="currentColor" strokeWidth="2" d="M1 7h20v11H1Z"/>
             <path fill="currentColor" d="M10 16v-4H7v-1h2v-1h1V9h2v1h1v1h2v1h-3v4Z"/>
           </svg>
-          <span className="block text-xl font-bold break-all">
-            {values.file ? `📎 ${values.file.name}` : "Drop a file here or click to browse"}
-          </span>
-          <span className="block">PDF, DOCX, MD or TXT, up to 4 MB</span>
+          <strong>
+            {values.file ? values.file.name : "Tap to choose a file, or drop one here"}
+          </strong>
+          <small>PDF, DOCX, MD or TXT, up to 4 MB</small>
         </label>
 
         {values.file ? (
-          <button type="button" className="mt-3 cursor-pointer font-bold underline" onClick={() => set("file", null)}>
+          <button type="button" className="link" onClick={() => set("file", null)}>
             Remove file
           </button>
         ) : (
-          <Field label="Or paste your resume (optional)" className="mt-4">
+          <Field label="Or paste your resume (optional)" className="note">
             <textarea
               className={input}
               rows={2}
@@ -175,7 +196,7 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
       </Panel>}
       {page===1 && <Panel title="Your job profile">
         {notice && <p role="status" className="mb-4">{notice}</p>}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid-fields">
           <Field label="Name (optional)">
             <input className={input} maxLength={60} value={values.name} onChange={(e) => set("name", e.target.value)} />
           </Field>
@@ -202,11 +223,11 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
           <Field label="Months at this company">{number("monthsAtCompany", "22", 600)}</Field>
           <Field label="Notice period (days)">{number("noticeDays", "60", 180)}</Field>
           <Field label="Current package">
-            <div className="flex gap-2">
+            <div className="pair">
               {number("currentPackage", "18", 100000, "any")}
               <select
                 aria-label="Package unit"
-                className={`${input} w-36! shrink-0`}
+                className={input}
                 value={values.currency}
                 onChange={(e) => set("currency", e.target.value as Currency)}
               >
@@ -222,14 +243,11 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
         </div>
       </Panel>}
       {page===2 && <Panel title="Work life">
-        <fieldset>
-          <legend className="mb-2 font-bold">How's work?</legend>
-          <div className="grid grid-cols-5 gap-2">
-            {MOODS.map(([emoji, text], i) => (
-              <label
-                key={text}
-                className="cursor-pointer rounded-2xl border-3 border-ink p-2 text-center has-checked:bg-mustard has-checked:shadow-toon-sm has-focus-visible:outline-4 has-focus-visible:outline-pot"
-              >
+        <fieldset className="picker">
+          <legend>How’s work?</legend>
+          <div className="moods">
+            {MOODS.map((text, i) => (
+              <label key={text} className="mood">
                 <input
                   type="radio"
                   name="frustration"
@@ -237,23 +255,19 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
                   checked={values.frustration === i + 1}
                   onChange={() => set("frustration", i + 1)}
                 />
-                <span className="block text-3xl sm:text-4xl" aria-hidden>
-                  {emoji}
-                </span>
-                <span className="block text-xs leading-tight max-sm:sr-only">{text}</span>
+                <MoodFace level={i + 1} />
+                <span>{text}</span>
               </label>
             ))}
           </div>
+          <p className="mood-now" aria-hidden="true">{MOODS[values.frustration - 1]}</p>
         </fieldset>
 
-        <fieldset className="mt-5">
-          <legend className="mb-2 font-bold">Job hunting?</legend>
-          <div className="flex flex-wrap gap-3">
+        <fieldset className="picker">
+          <legend>Job hunting?</legend>
+          <div className="chips">
             {Object.entries(SEARCH).map(([key, text]) => (
-              <label
-                key={key}
-                className="cursor-pointer rounded-full border-3 border-ink px-4 py-2 has-checked:bg-frog has-checked:font-bold has-checked:shadow-toon-sm has-focus-visible:outline-4 has-focus-visible:outline-pot"
-              >
+              <label key={key} className="chip">
                 <input
                   type="radio"
                   name="searchStatus"
@@ -267,7 +281,7 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
           </div>
         </fieldset>
 
-        <Field label="Anything your manager should never read? (optional)" className="mt-5">
+        <Field label="Anything your manager should never read? (optional)">
           <textarea
             className={input}
             rows={2}
@@ -279,27 +293,27 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
         </Field>
       </Panel>}
 
-      {page===0 && notice && <p role="status" className="px-6">{notice}</p>}
+      {page===0 && notice && <p role="status" className="note px-4 sm:px-8">{notice}</p>}
       {error && (
-        <p role="alert" className="rounded-2xl border-4 border-ink bg-pot px-4 py-3 text-lg font-bold">
+        <p role="alert" className="alert">
           {error}
         </p>
       )}
 
       <div className="actions">
         {page > 0 ? (
-          <button type="button" onClick={() => go(page - 1)}>← Back</button>
+          <button type="button" className="link" onClick={() => go(page - 1)}>Back</button>
         ) : values.file || values.resumeText ? (
-          <button type="button" onClick={() => {
+          <button type="button" className="link" onClick={() => {
             onChange(mergeSuggestions({...values, file:null, resumeText:""}, {}, previous?.fields));
             setPrevious(undefined);
             setNotice("");
             go(1);
           }}>Skip resume</button>
         ) : (
-          <button type="button" onClick={() => void advance()}>Skip resume</button>
+          <button type="button" className="link" onClick={() => void advance()}>Skip resume</button>
         )}
-        <button type="submit">{reading?"Reading with AI…":page===2?"Generate card":"Next step"} ▶</button>
+        <button type="submit" className="go">{reading?"Reading with AI…":page===2?"Generate card":"Next step"}</button>
       </div>
       </fieldset>
     </form>

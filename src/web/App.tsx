@@ -58,15 +58,15 @@ export function App() {
               }}
             />
           ) : cooking ? (
-            <section className="rounded-3xl border-4 border-ink bg-white p-8 text-center shadow-toon">
+            <section className="card cooking">
               <progress aria-label="Analyzing profile" />
-              <p role="status" className="mt-4 font-display text-3xl text-balance">
-                {step}...
+              <p role="status" className="card-title">
+                {step}…
               </p>
-              <p className="mt-3 text-lg">This takes a few seconds.</p>
+              <p>This takes a few seconds.</p>
               <button
                 type="button"
-                className="mt-6 cursor-pointer font-bold underline"
+                className="link"
                 onClick={() => request.current?.abort()}
               >
                 Cancel
@@ -76,7 +76,7 @@ export function App() {
             <IntakeForm page={page} go={(next)=>{setPage(next);setError("");window.scrollTo(0,0)}} values={values} onChange={setValues} onSubmit={submit} error={error} />
           )}
 
-          <footer className="mt-6">
+          <footer className="fine">
             Satire, not career advice. Your resume is not saved. Emails, links and phone numbers are removed, and the rest
             is sent to an AI model through OpenRouter to make the guess.
           </footer>

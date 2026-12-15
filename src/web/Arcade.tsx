@@ -25,6 +25,6 @@ const logo=letters.map(letter=>{
 export function Arcade(){
  return <>
  <NightCity/>
- <header><h1 aria-label={title}><svg viewBox={`-1 -1 ${offset+1} 10`} width="550" shapeRendering="crispEdges"><path d={logo} stroke="#091422" strokeWidth="1.2" fill="#79fbd2" paintOrder="stroke"/></svg></h1>
+ <header className="masthead"><h1 aria-label={title}><svg className="logo" viewBox={`-1 -1 ${offset+1} 10`} shapeRendering="crispEdges" aria-hidden="true"><path d={logo} stroke="#091422" strokeWidth="1.2" fill="#79fbd2" paintOrder="stroke"/></svg></h1>
  <p>Predict your next job switch and salary</p></header></>
 }

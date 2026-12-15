@@ -30,13 +30,13 @@ export function SwitchCard({ verdict: v }: { verdict: Verdict }) {
     }
   }
 
-  return <div className="mx-auto max-w-[520px] text-center text-white">
+  return <div className="mx-auto w-full max-w-[520px] text-center text-white">
     <canvas ref={canvas} width={1200} height={675} role="img" aria-label={caption}
-      className="block w-full shadow-lg" />
-    <div className="mt-4 flex items-center justify-center gap-5">
-      <button className="download text-ink" onClick={download}>Save PNG ↓</button>
-      <button className="font-bold underline underline-offset-4" onClick={copy}>Copy post</button>
+      className="block w-full h-auto border-4 border-ink shadow-toon" />
+    <div className="share">
+      <button type="button" className="download" onClick={download}>Save PNG</button>
+      <button type="button" className="link" onClick={copy}>Copy post</button>
     </div>
-    <p role="status" className="mt-2">{status}</p>
+    <p role="status" className="mt-2 min-h-6 break-words">{status}</p>
   </div>;
 }
