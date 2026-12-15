@@ -18,10 +18,10 @@ export interface Tool {
   function: { name: string; description: string; parameters: object };
 }
 
-export type Complete = (messages: Message[], tools: Tool[], signal?: AbortSignal) => Promise<Message>;
+export type Complete = (messages: Message[], tools: Tool[], signal?: AbortSignal, requiredTool?: string) => Promise<Message>;
 
 export function openRouter(apiKey: string, model: string): Complete {
-  return async (messages, tools, signal) => {
+  return async (messages, tools, signal, requiredTool) => {
     for (let attempt = 0; ; attempt++) {
       const timeout = AbortSignal.timeout(60_000);
       const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -35,7 +35,8 @@ export function openRouter(apiKey: string, model: string): Complete {
           model,
           messages,
           tools,
-          max_tokens: 4000,
+          tool_choice: requiredTool ? {type:"function", function:{name:requiredTool}} : undefined,
+          max_tokens: requiredTool ? 600 : 4000,
           // Resumes are personal: only use providers that don't keep or train on prompts.
           provider: { data_collection: "deny" },
         }),
@@ -43,9 +44,9 @@ export function openRouter(apiKey: string, model: string): Complete {
       });
 
       if (response.ok) {
-        const data = (await response.json()) as { choices?: { message: Message }[] };
-        const message = data.choices?.[0]?.message;
-        if (!message) throw new UserError("The oracle returned nothing. Try again.");
+        const data = (await response.json().catch(() => null)) as { choices?: { message: Message }[] };
+        const message = data?.choices?.[0]?.message;
+        if (!message) throw new UserError("The AI service returned an unreadable response. Try again.");
         return message;
       }
 
@@ -55,7 +56,7 @@ export function openRouter(apiKey: string, model: string): Complete {
         continue;
       }
 
-      console.error(`OpenRouter ${response.status}: ${(await response.text()).slice(0, 500)}`);
+      console.error(`OpenRouter ${response.status}`);
       if (response.status === 401) throw new UserError("The server's OpenRouter key was rejected.");
       if (response.status === 402) throw new UserError("The server's OpenRouter account is out of credits.");
       throw new UserError("The oracle is busy. Try again in a minute.");

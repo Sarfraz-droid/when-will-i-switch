@@ -69,7 +69,14 @@ export async function predict(values: FormValues, onEvent: (event: StreamEvent) 
     const lines = buffer.split("\n");
     buffer = lines.pop()!;
     for (const line of lines) {
-      const event = JSON.parse(line) as StreamEvent;
+      if (!line.trim()) continue;
+      let event: StreamEvent;
+      try {
+        event = JSON.parse(line);
+        if (!["step","result","error"].includes(event.type)) throw new Error();
+      } catch {
+        throw new Error("The prediction service returned an unreadable response. Please retry.");
+      }
       finished ||= event.type !== "step";
       onEvent(event);
     }

@@ -88,7 +88,10 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
         if (values.file) data.append("resume", values.file);
         else data.append("resumeText", values.resumeText);
         const response = await fetch("/api/resume", {method:"POST", body:data});
-        const payload = await response.json();
+        const payload = await response.json().catch(() => null);
+        if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+          throw new Error("Resume service unavailable (HTTP " + response.status + "). Retry or skip the resume.");
+        }
         if (!response.ok) throw new Error(payload.error || "Could not read resume.");
         fields = payload;
         setNotice(Object.keys(fields).length
@@ -286,10 +289,17 @@ export function IntakeForm({ page, go, values, onChange, onSubmit, error }: Prop
       <div className="actions">
         {page > 0 ? (
           <button type="button" onClick={() => go(page - 1)}>← Back</button>
-        ) : values.file || values.resumeText ? <span/> : (
+        ) : values.file || values.resumeText ? (
+          <button type="button" onClick={() => {
+            onChange(mergeSuggestions({...values, file:null, resumeText:""}, {}, previous?.fields));
+            setPrevious(undefined);
+            setNotice("");
+            go(1);
+          }}>Skip resume</button>
+        ) : (
           <button type="button" onClick={() => void advance()}>Skip resume</button>
         )}
-        <button type="submit">{reading?"Reading resume…":page===2?"Generate card":"Next step"} ▶</button>
+        <button type="submit">{reading?"Reading with AI…":page===2?"Generate card":"Next step"} ▶</button>
       </div>
       </fieldset>
     </form>

@@ -42,10 +42,11 @@ export function createApp({ complete }: { complete?: Complete }) {
       return status(500, { error: "Something broke on our side. Try again." });
     })
     .get("/health", () => ({ ok: true, demo: !complete }))
-    .post("/resume", async ({ body, status }) => {
+    .post("/resume", async ({ body, status, request }) => {
+      if (!complete) return status(503, {error:"AI resume extraction is unavailable. Skip the resume to enter your profile manually."});
       try {
         const text = body.resume ? await readResume(body.resume) : body.resumeText ?? "";
-        return parseResume(text);
+        return await parseResume(text, complete, request.signal);
       } catch (error) {
         if (error instanceof UserError) return status(400, { error: error.message });
         throw error;
