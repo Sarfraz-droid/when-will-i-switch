@@ -36,6 +36,7 @@ export function openRouter(apiKey: string, model: string): Complete {
           messages,
           tools,
           tool_choice: requiredTool ? {type:"function", function:{name:requiredTool}} : undefined,
+          temperature: 1,
           max_tokens: requiredTool ? 600 : 4000,
           // Resumes are personal: only use providers that don't keep or train on prompts.
           provider: { data_collection: "deny" },
