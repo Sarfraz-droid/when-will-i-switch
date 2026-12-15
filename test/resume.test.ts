@@ -62,3 +62,14 @@ test("resume replacement preserves edits and clears stale suggestions", () => {
   const next = mergeSuggestions(reviewed, { name:"Asha", currency:"USD_K", currentPackage:"120" }, fields);
   expect(next).toMatchObject({ name:"Ash", role:"", currentPackage:"24", currency:"INR_LPA" });
 });
+
+test("DOCX text reaches the AI extractor through the standalone Mammoth build", async () => {
+  const app = createApp({ complete: async (messages) => {
+    expect(messages[1]?.content).toContain("Sample Engineer");
+    return reply('{"role":"Engineer"}');
+  }});
+  const data = new FormData();
+  data.append("resume", Bun.file(import.meta.dir + "/fixtures/profile.docx"), "profile.docx");
+  const response = await app.handle(new Request("http://localhost/api/resume", {method:"POST", body:data}));
+  expect(await response.json()).toEqual({role:"Engineer"});
+});

@@ -1,4 +1,3 @@
-import mammoth from "mammoth";
 import { extractText, getDocumentProxy } from "unpdf";
 import { UserError } from "./errors";
 
@@ -14,7 +13,10 @@ export async function readResume(file: File): Promise<string> {
       const pdf = await getDocumentProxy(bytes);
       text = (await extractText(pdf, { mergePages: true })).text;
     } else if (name.endsWith(".docx")) {
-      text = (await mammoth.extractRawText({ buffer: Buffer.from(bytes) })).value;
+      // The standalone build embeds Mammoth's CommonJS dependencies, including
+      // underscore. Load it only for DOCX so other routes can start independently.
+      const { default: mammoth } = await import("mammoth/mammoth.browser.min.js");
+      text = (await mammoth.extractRawText({ arrayBuffer: bytes.buffer })).value;
     } else if (name.endsWith(".txt") || name.endsWith(".md")) {
       text = new TextDecoder().decode(bytes);
     } else {

@@ -6,6 +6,9 @@
   "buildCommand": "bun run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/*.ts": { "maxDuration": 300 }
+    "api/*.ts": {
+      "maxDuration": 300,
+      "includeFiles": "node_modules/mammoth/mammoth.browser.min.js"
+    }
   }
 }
