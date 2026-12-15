@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import type { Verdict } from "../shared/types";
 import { Arcade } from "./Arcade";
 import { IntakeForm } from "./components/IntakeForm";
@@ -45,6 +46,7 @@ export function App() {
   const [page, setPage] = useState(0);
   return (
     <div className="shell">
+      <Analytics />
       <div>
         <Arcade/>
         <main ref={main} className="min-w-0 scroll-mt-4">
